@@ -6,13 +6,13 @@ using namespace std;
 class area_details
 {
     public:
-    static int area_id;
+    int area_id;
     double roof_area,roof_len,roof_wid;
     string roof_type,user_location;
     void get_areadet()
     {
         
-        cout<<"=========Buliding Area Registratiion============"<<endl;
+        cout<<"=========Collection Area Registratiion============"<<endl;
         cout<<"Enter the length of your buliding roof(in m): ";
         cin>>roof_len;
         cout<<"\nEnter the width of the roof top(in m): ";
@@ -26,31 +26,53 @@ class area_details
     }
     void insert_area_det()
     {
-        area_id++;
+        int id=get_next_id();
         ofstream file("user_area_det.txt",ios::app);
-        file<<area_id<<" || "<<roof_len<<" || "<<roof_wid<<" || "<<roof_area<<endl;
+        file<<endl<<id<<" "<<roof_len<<" "<<roof_wid<<" "<<roof_area<<" "<<user_location;
+        file.close();
+        cout<<"Registration successful!"<<endl;
+        cout<<"Your Area ID is: "<<id<<endl;
         
+    }
+    int get_next_id()
+    {
+        ifstream file("user_area_det.txt");
+        int id=100;
+        double len,wid,area;
+        while(file>>id>>len>>wid>>area)
+        {
+            if(id>area_id)
+            {
+                area_id=id;
+            }
+        }
+        file.close();
+        area_id++;
+        return area_id;
     }
     void search_area()
     {
         ifstream file("user_area_det.txt");
-        int search_id;
+        int search_id,id;
+        double len,wid,area;
         bool found=false;
         cout<<"\nEnter the area ID to be searched: ";
         cin>>search_id;
-        while(file>>area_id>>roof_len>>roof_wid>>roof_area)
+        while(file>>id>>len>>wid>>area)
         {
-            if(search_id==area_id)
+            if(search_id==id)
             {
                 cout<<"\nRECORD FOUND!"<<endl;
-                cout<<"Area ID: "<<area_id<<endl;
-                cout<<"Roof-top length: "<<roof_len<<endl;
-                cout<<"Roof-top width: "<<roof_wid<<endl;
-                cout<<"Roof-top area: "<<roof_area<<endl;
+                cout<<"Area ID: "<<id<<endl;
+                cout<<"Roof-top length: "<<len<<endl;
+                cout<<"Roof-top width: "<<wid<<endl;
+                cout<<"Roof-top area: "<<area<<endl;
                 found=true;
+                break;
             }
             
         }
+        file.close();
         if(found==false)
         {
             cout<<"RECORD NOT FOUND!!"<<endl;
@@ -58,7 +80,22 @@ class area_details
     }
     
 };
-int area_details::area_id=101;
+
+class tank_details:protected area_details
+{
+    int tank_id;
+    double tank_cap;
+    public:
+    void get_tank()
+    {
+        cout<<"------Storage Tank Details--------"<<endl;
+        cout<<"Enter your AREA ID: "<<endl;
+        cin>>tank_id;
+        cout<<"Enter the total tank capacity(in litres): ";
+        cin>>tank_cap;
+
+    }
+};
 
 int main()
 {
@@ -66,8 +103,9 @@ int main()
     int option;
     do{
         area_details area_obj;
+        tank_details tank;
         cout<<"\n==========RAINWATER HARVESTING MANAGEMENT============"<<endl;
-        cout<<"1.Building Registration"<<endl<<"2.Rainfall Records"<<endl<<"3.Rainwater Usage Info"<<endl<<"4.Storage Tank Details"<<endl<<"5.Maintanence Amount"<<endl<<"6.Overall Performance Report"<<endl<<"7.Exit"<<endl;
+        cout<<"1.Collection Area Info"<<endl<<"2.Rainfall Records"<<endl<<"3.Rainwater Usage Info"<<endl<<"4.Storage Tank Details"<<endl<<"5.Maintanence Amount"<<endl<<"6.Overall Performance Report"<<endl<<"7.Exit"<<endl;
         cin>>option;
         if(option<=0 ||option>7)
         {
@@ -82,7 +120,7 @@ int main()
             {
                 case 1:
                 int reg_op;
-                cout<<"Enter the action: "<<endl<<"1.User registration\n2.Search building by ID\n3.Display area details";
+                cout<<"Enter the action: "<<endl<<"1.User registration\n2.Search area by ID\n3.Display area details\n4.Upadate records";
                 cin>>reg_op;
                 if(reg_op==1)
                 {
@@ -94,15 +132,8 @@ int main()
                 }
                 
                 break;
-                case 2:
-                int use_op;
-                cout<<"Enter whether 1.User 2.Admin ";
-                cin>>use_op;
-                if(use_op==1)
-                {
-                    cout<<"User has no access!!";
-                }
-                
+                case 4:
+                tank.get_tank();
                 break;
             }
         }
