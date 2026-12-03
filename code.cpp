@@ -3,6 +3,24 @@
 #include<string>
 #include<fstream>
 using namespace std;
+int get_next_id()
+    {
+        ifstream file("user_area_det.txt");
+        int id;
+        int max_id=99;
+        double len,wid,area;
+        string type,location;
+        while(file>>id)
+        {
+            if(id>max_id)
+            {
+                max_id=id;
+            }
+            file.ignore(1000,'\n');
+        }
+        file.close();
+        return max_id+1;
+    }
 class area_details
 {
     public:
@@ -48,23 +66,7 @@ class area_details
         cout<<"Your Area ID is: "<<id<<endl;
         
     }
-    int get_next_id()
-    {
-        ifstream file("user_area_det.txt");
-        int id;
-        int max_id=99;
-        double len,wid,area;
-        string type,location;
-        while(file>>id>>len>>wid>>area>>type>>user_location)
-        {
-            if(id>max_id)
-            {
-                max_id=id;
-            }
-        }
-        file.close();
-        return max_id+1;
-    }
+    
     void search_area()
     {
         ifstream file("user_area_det.txt");
@@ -105,7 +107,19 @@ class area_details
 };
 class rainfall_rec
 {
-
+    int rain_id,araa_id;
+    double rainfall;
+    string date,location;
+    public:
+    void get_rain()
+    {
+        cout<<"\n-------Rainfall Record-------";
+        rain_id=get_next_id("rainfall.txt");
+        cout<<"\nEnter the Area ID: ";
+        cin>>area_id;
+        cout<<"\nEnter the date (DD-MM-YYYY): ";
+        cin>>date;
+    }
 };
 
 class tank_details:protected area_details
@@ -136,10 +150,64 @@ class tank_details:protected area_details
         cout<<"\nTANK REGISTERED SUCCESSFULLY!";
         cout<<"\nTank ID: "<<tank_id;
     }
-    void add_water()
+    double calculate_in(int area_id)
     {
+        ifstream rain_file("rainfall.txt");
+        int rain_id,a_id;
+        double rainfall;
+        string date,location;
+        int search_rid;
+        cout<<"\nEnter Rainfall ID: ";
+        cin>>search_rid;
+        bool found=false;
+        while(rain_file>>rain_id>>aid>>date>>location>>rainfall)
+        {
+            if(rain_id==search_rid && a_id==area_id)
+            {
+                found=true;
+                break;
+            }
+        }
+        rain_file.close();
+        if(found==false)
+        {
+            cout<<"\nRainfall record not found for this area!";
+            return -1;
+        }
+        ifstream area_file("user_area_det.txt");
+        int id;
+        double len,wid,area;
+        string type,loc;
 
 
+
+    }
+};
+class water_use
+{
+    int use_id,tank_id;
+    string date;
+    double num;
+    vector<double>used_water;
+    vector<string>purpose={"Watering plants","Washing cloths","Cleaning vehicle"};
+
+    public:
+    void get_usage()
+    {
+        cout<<"\n--------Water Usage Registration----------";
+        use_id=get_next_id("usage.txt");
+        cout<<"\nEnter Tank ID: ";
+        cin>>tank_id;
+        cout<<"\nEnter date: ";
+        cin>>date;
+        cout<<"\nEnter the water consumed for each purpose: "<<endl;
+        for(char str:purpose)
+        {
+            cout<<str<<": "<<endl;
+            cin>>num;
+            used_water.push_back(num);
+        }
+        
     }
 };
 
