@@ -799,7 +799,171 @@ class tankmanage
 
     }
 };
+/ ================= WATER USAGE =================
 
+class water_use
+{
+private:
+    int use_id, tank_id;
+    string date, purpose;
+    double quantity;
+
+    int generate_id()
+    {
+        ifstream file("usage.txt");
+
+        int id, tid;
+        string d, p;
+        double q;
+        int max_id = 0;
+
+        while(file >> id >> tid >> d >> p >> q)
+            max_id = max(max_id, id);
+
+        return max_id + 1;
+    }
+
+public:
+    void get_usage()
+    {
+        try
+        {
+            use_id = generate_id();
+
+            cout << "\nEnter Tank ID: ";
+            if(!(cin >> tank_id))
+                throw runtime_error("Invalid Tank ID");
+
+            cout << "Enter date: ";
+            cin >> date;
+
+            cout << "\nSelect purpose:";
+            cout << "\n1. Gardening";
+            cout << "\n2. Cleaning";
+            cout << "\n3. Washing";
+            cout << "\n4. Other";
+            cout << "\nEnter option: ";
+
+            int op;
+            cin >> op;
+
+            switch(op)
+            {
+                case 1: purpose = "Gardening"; break;
+                case 2: purpose = "Cleaning"; break;
+                case 3: purpose = "Washing"; break;
+                case 4: purpose = "Other"; break;
+                default:
+                    throw runtime_error("Invalid purpose");
+            }
+
+            cout << "Enter water quantity in litres: ";
+            if(!(cin >> quantity) || quantity <= 0)
+                throw runtime_error("Invalid quantity");
+
+            ifstream file("tank.txt");
+            ofstream temp("temp.txt");
+
+            int id, area;
+            double cap, water, in, out;
+            bool found = false;
+
+            while(file >> id >> area >> cap >> water >> in >> out)
+            {
+                if(id == tank_id)
+                {
+                    found = true;
+
+                    if(quantity > water)
+                        throw runtime_error("Insufficient water in tank");
+
+                    water -= quantity;
+                    out += quantity;
+                }
+
+                temp << id << " " << area << " "
+                     << cap << " " << water << " "
+                     << in << " " << out << endl;
+            }
+
+            file.close();
+            temp.close();
+
+            if(!found)
+            {
+                remove("temp.txt");
+                throw runtime_error("Tank ID not found");
+            }
+
+            remove("tank.txt");
+            rename("temp.txt", "tank.txt");
+
+            ofstream usage("usage.txt", ios::app);
+
+            usage << use_id << " " << tank_id << " "
+                  << date << " " << purpose << " "
+                  << quantity << endl;
+
+            usage.close();
+
+            cout << "\nWater usage registered successfully!";
+            cout << "\nUsage ID: " << use_id << endl;
+        }
+        catch(const exception &e)
+        {
+            cout << "\nError: " << e.what() << endl;
+        }
+    }
+
+    void display_usage()
+    {
+        ifstream file("usage.txt");
+
+        int id, tid;
+        string d, p;
+        double q;
+        bool found = false;
+
+        while(file >> id >> tid >> d >> p >> q)
+        {
+            found = true;
+
+            cout << "\nUsage ID: " << id
+                 << "\nTank ID: " << tid
+                 << "\nDate: " << d
+                 << "\nPurpose: " << p
+                 << "\nQuantity: " << q << " litres\n";
+        }
+
+        if(!found)
+            cout << "\nNo usage records available.\n";
+
+        file.close();
+    }
+
+    void usage_menu()
+    {
+        int op;
+
+        do
+        {
+            cout << "\n1. Register Water Usage";
+            cout << "\n2. Display Usage";
+            cout << "\n3. Back";
+            cout << "\nEnter option: ";
+            cin >> op;
+
+            switch(op)
+            {
+                case 1: get_usage(); break;
+                case 2: display_usage(); break;
+                case 3: break;
+                default: cout << "\nInvalid option.\n";
+            }
+
+        }while(op != 3);
+    }
+};
 
 int main()
 {
