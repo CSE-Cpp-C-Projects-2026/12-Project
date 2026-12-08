@@ -287,6 +287,187 @@ class rainfall_rec
     }
     void search
 };
+// ================= FILTER MANAGEMENT =================
+
+class filterManage
+{
+private:
+    int filter_id, area_id;
+    string filter_type, status;
+    double capacity;
+
+    int generate_id()
+    {
+        ifstream file("filter.txt");
+
+        int id, area;
+        string type, stat;
+        double cap;
+        int max_id = 0;
+
+        while(file >> id >> area >> type >> cap >> stat)
+            max_id = max(max_id, id);
+
+        return max_id + 1;
+    }
+
+public:
+    void add_filter()
+    {
+        try
+        {
+            filter_id = generate_id();
+
+            cout << "\nEnter Area ID: ";
+            cin >> area_id;
+
+            ifstream check("user_area_det.txt");
+
+            int id;
+            double len, wid, area;
+            string type, loc;
+            bool found = false;
+
+            while(check >> id >> len >> wid >> area >> type >> loc)
+                if(id == area_id)
+                    found = true;
+
+            check.close();
+
+            if(!found)
+                throw runtime_error("Unknown Area ID");
+
+            cout << "Enter filter type: ";
+            cin >> filter_type;
+
+            cout << "Enter filter capacity in litres: ";
+            if(!(cin >> capacity) || capacity <= 0)
+                throw runtime_error("Invalid filter capacity");
+
+            status = "Good";
+
+            ofstream file("filter.txt", ios::app);
+
+            if(!file)
+                throw runtime_error("File opening error");
+
+            file << filter_id << " " << area_id << " "
+                 << filter_type << " " << capacity
+                 << " " << status << endl;
+
+            cout << "\nFilter registered successfully.";
+            cout << "\nFilter ID: " << filter_id << endl;
+        }
+        catch(const exception &e)
+        {
+            cout << "\nError: " << e.what() << endl;
+        }
+    }
+
+    void update_status()
+    {
+        ifstream file("filter.txt");
+        ofstream temp("temp.txt");
+
+        int search_id, id, area;
+        double cap;
+        string type, stat;
+        bool found = false;
+
+        cout << "\nEnter Filter ID: ";
+        cin >> search_id;
+
+        while(file >> id >> area >> type >> cap >> stat)
+        {
+            if(id == search_id)
+            {
+                found = true;
+
+                cout << "Enter status (Good/Maintenance): ";
+                cin >> stat;
+
+                if(stat != "Good" && stat != "Maintenance")
+                {
+                    cout << "\nInvalid status.\n";
+                    file.close();
+                    temp.close();
+                    remove("temp.txt");
+                    return;
+                }
+            }
+
+            temp << id << " " << area << " "
+                 << type << " " << cap << " "
+                 << stat << endl;
+        }
+
+        file.close();
+        temp.close();
+
+        if(!found)
+        {
+            cout << "\nFilter not found.\n";
+            remove("temp.txt");
+            return;
+        }
+
+        remove("filter.txt");
+        rename("temp.txt", "filter.txt");
+
+        cout << "\nFilter status updated successfully.\n";
+    }
+
+    void display()
+    {
+        ifstream file("filter.txt");
+
+        int id, area;
+        double cap;
+        string type, stat;
+        bool found = false;
+
+        while(file >> id >> area >> type >> cap >> stat)
+        {
+            found = true;
+
+            cout << "\nFilter ID: " << id
+                 << "\nArea ID: " << area
+                 << "\nType: " << type
+                 << "\nCapacity: " << cap
+                 << "\nStatus: " << stat << endl;
+        }
+
+        if(!found)
+            cout << "\nNo filter records.\n";
+
+        file.close();
+    }
+
+    void filter_menu()
+    {
+        int op;
+
+        do
+        {
+            cout << "\n1. Add Filter";
+            cout << "\n2. Update Filter Status";
+            cout << "\n3. Display Filters";
+            cout << "\n4. Back";
+            cout << "\nEnter option: ";
+            cin >> op;
+
+            switch(op)
+            {
+                case 1: add_filter(); break;
+                case 2: update_status(); break;
+                case 3: display(); break;
+                case 4: break;
+                default: cout << "\nInvalid option.\n";
+            }
+
+        }while(op != 4);
+    }
+};
 
 
 class tankmanage
