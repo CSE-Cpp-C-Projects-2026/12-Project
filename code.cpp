@@ -30,44 +30,55 @@ class buildingDetails
     void area_reg_menu()
     {
         int reg_op;
-        cout<<"Enter the action: "<<endl<<"1.User registration"<<endl<<"2.Search area by ID"<<endl<<"3.Display area details"<<endl<<"4.Upadate records";
-        cin>>reg_op;
+        do{
+            cout<<"Enter option: "<<endl<<"1.Register Building"<<endl<<"2.Search Building"<<endl<<"3.Display Building"<<endl<<"4.Upadate records"<<endl<<"5.Back"<<endl;
+            if(!(cin>>reg_op))
+            {
+                cin.clear();
+                cin.ignore(10000,'\n');
+                cout<<"\nInvalid option.\n";
+                continue;
+            }
+            switch(reg_op)
+            {
+                case1:
+                get_areadet();
+                break;
 
-        if(reg_op==1)
-        {
-            get_areadet();
-        }
-        else if(reg_op==2)
-        {
-            search_area();
-        }
-        /*else if(reg_op==3)
-        {
-            disp_area();
-        }*/
-        else if(reg_op==4)
-        {
-            update_area();
-        }
+                case 2:
+                search_area();
+                break;
+
+                case 3:
+                disp_area();
+                break;
+
+                case 4:
+                update_area();
+                break;
+
+                case 5:break;
+
+                default:
+                cout<<"\nInvalid option.\n";
+                
+            }
+        }while(reg_op!=5);
+        
     }
 
-    static void get_next_id()
+    static int get_next_id(filename)
     {
-        ifstream file("user_area_det.txt");
+        ifstream file(filename);
         int id;
         int max_id=0;
         double len,wid,area;
         string type,loc;
         while(file>>id>>len>>wid>>area>>type>>loc)
         {
-            if(id>max_id)
-            {
-                max_id=id;
-            }
-            file.ignore(1000,'\n');
+            max_id=max(max_id,id);
         }
-        file.close();
-        area_count=max_id+1;
+        return max_id+1;
     }
 
     
@@ -75,8 +86,8 @@ class buildingDetails
     {
         try
         {
-            get_next_id();
-            area_id=area_count++;
+            area_id=get_next_id();
+            
 
             cout<<"=========Collection Area Registratiion============"<<endl;
             cout<<"Enter the length of your buliding roof(in m): ";
@@ -89,11 +100,17 @@ class buildingDetails
                 throw runtime_error("Invalid roof dimensions!");
             }
 
-            cout<<"\nEnter thr roof type whether Concrete or Tile: ";
+            cout<<"\nEnter the roof type(Concrete/Tile/Metal): ";
             cin>>roof_type;
             
-            cout<<"\nEnter your location: ";
+            cout<<"\nEnter location: ";
             cin>>user_location;
+
+            if(roof_type!="Concrete" && roof_type!="Tile" && roof_type!=Metal)
+            {
+                throw runtime_error("Invalid roof type");
+            }
+
 
             //Roof area calculation
             roof_area=roof_len*roof_wid;
@@ -109,10 +126,16 @@ class buildingDetails
 
             cout<<"Registration successful!"<<endl;
             cout<<"Your Area ID is: "<<area_id<<endl;
+            cout<<"Roof area: "<<roof_area<<" sq.m\n";
         }
         catch( const exception &e)
         {
             cout<<"\nError: "<<e.what()<<endl;
+            if(cin.fail())
+            {
+                cin.clear();
+                cin.ignore(10000,'\n');
+            }
         }
         
     }
@@ -123,7 +146,7 @@ class buildingDetails
         ifstream file("user_area_det.txt");
         if(!file)
         {
-            cout<<"File cannot be opened! "<<endl;
+            cout<<"No  building records available! "<<endl;
             return;
         }
 
@@ -133,7 +156,7 @@ class buildingDetails
         bool found=false;
 
         cout<<"\nEnter the area ID to be searched: ";
-        cin>>search_id;
+       
         if(!(cin>>search_id))
         {
             cout<<"Invalid Area ID.\n";
@@ -159,11 +182,40 @@ class buildingDetails
             }
             
         }
-        if(found==false)
+        if(!found)
         {
-            cout<<"RECORD NOT FOUND!!"<<endl;
+            cout<<"\nRECORD NOT FOUND!!"<<endl;
         }
         file.close();
+    }
+
+
+    void disp_area()
+    {
+        ifstream file ("user_area_det.txt");
+        int id;
+        double len,wid,area;
+        string type,loc;
+        bool  found=false;
+
+        while(file>>id>>len>>wid>>area>>type>>loc)
+        {
+            found=true;
+            cout<<"\nRECORD FOUND!"<<endl;
+            cout<<"Area ID: "<<id<<endl;
+            cout<<"Roof-top length: "<<len<<endl;
+            cout<<"Roof-top width: "<<wid<<endl;
+            cout<<"Roof-top area: "<<area<<endl;
+            cout<<"Roof type: "<<type<<endl;
+            cout<<"Area location: "<<location<<endl;
+        }
+        if(!found)
+        {
+            cout<<"\nNo records available.\n";
+        }
+        file.close();
+
+
     }
 
     void update_area()
@@ -186,9 +238,8 @@ class buildingDetails
         string type,loc;
         double len,wid,area;
         bool found=false;
-        bool valid=true;
 
-        cout<<"\nEnter Area ID to modify: ";
+        cout<<"\nEnter Area ID to update: ";
 
         if(!(cin>>search_id))
         {
@@ -212,6 +263,17 @@ class buildingDetails
                 cout<<"\nEnter New roof width: ";
                 cin>>wid;
 
+                if(!cin || len<=0 || wid<=0)
+                {
+                    cout<<"\nInvalid dimensions.\n";
+                    cin.clear();
+                    cin.ignore(10000,'\n');
+                    file.close();
+                    temp.close();
+                    remove("temp.txt");
+                    return;
+                }
+
                 area=len*wid;
 
                 cout<<"\nEnter New roof type: ";
@@ -226,13 +288,10 @@ class buildingDetails
         file.close();
         file_out.close();
 
-        if(!valid || !found)
+        if(!found)
         {
+            cout<<"\nArea ID not found.\n";
             remove("temp.txt");
-            if(!found && valid)
-            {
-                cout<<"\nBuilding ID not found.\n";
-            }
             return;
         }
         if(remove("user_area_det.txt") !=0 || rename("temp.txt","user_area_det.txt") !=0)
@@ -254,14 +313,54 @@ class rainfall_rec
     double rainfall;
     string date,location;
 
+    int generate_id()
+    {
+        ifstream file("rainfall.txt");
+        int id,a;
+        double rain;
+        string date,loc;
+        int max_id=0;
+
+        while(file>>id>>a>>date>>loc>>rain)
+        {
+            max_id=max(max_id,id);
+        }
+        return max_id+1;
+    }
+
     public:
     void get_rain()
     {
+        try{
+
         cout<<"\n-------Rainfall Record-------";
-        rain_id=get_next_id("rainfall.txt");
+        rain_id=generate_id();
 
         cout<<"\nEnter the Area ID: ";
-        cin>>area_id;
+        if(!(cin>>area_id) || area_id<=0)
+        {
+            throw runtime_error("Invalid Area ID");
+        }
+
+        ifstream check("user_area_det.txt");
+        int id;
+        double len,wid,area;
+        string type,loc;
+        bool=false;
+
+        while(check>>id>>len>>wid>>area>>type>>loc)
+        {
+            if(id==area_id)
+            {
+                found=true;
+            }
+            check.close();
+        }
+
+        if(!found)
+        {
+            throw runtime_error("Area ID does not exist");
+        }
 
         cout<<"\nEnter the date (DD-MM-YYYY): ";
         cin>>date;
@@ -272,20 +371,48 @@ class rainfall_rec
         cout<<"\nEnter the rainfall in mm: ";
         cin>>rainfall;
 
-        if(rainfall<=0)
+        if(!(cin>>rainfall) || rainfall<=0)
         {
-            cout<<"Invalid Rainfsll Value!";
-            return;
+            throw runtime_error("Invalid rainfall value");
         }
 
         ofstream file("rainfall.txt",ios::app);
+        if(!file)
+        {
+            throw runtime_error("Unable to open rainfall file");
+        }
         file<<rain_id<<" "<<area_id<<" "<<date<<" "<<location<<" "<<rainfall<<endl;
-        file.close();
 
         cout<<"\nRAINFALL RECORD REGISTERED SUCCESSFULLY!!";
         cout<<"\nRainfall ID: "<<rain_id;
+        file.close();
+        }
+
+        catch(const exception &e)
+        {
+            cout<<"\nError: "e.what()<<endl;
+
+            if(cin.fail())
+            {
+                cin.clear();
+                cin.ignore(10000,'\n');
+            }
+        }
     }
-    void search
+    
+    void search()
+    {
+        ifstream file("rainfall.txt");
+
+        int id,a;
+        double r;
+        string d,l;
+        int search_id;
+        bool found=false;
+
+        cout<<"\nEnter Rainfall ID: ";
+        cin>>search_id
+    }
 };
 
 
@@ -491,31 +618,7 @@ class tankmanage
 
     }
 };
-class water_use
-{
-    int use_id,tank_id;
-    string date;
-    double num;
-    vector<double>used_water;
-    vector<string>purpose={"Watering plants","Washing cloths","Cleaning vehicle"};
 
-    public:
-    void get_usage()
-    {
-        cout<<"\n--------Water Usage Registration----------";
-        use_id=get_next_id("usage.txt");
-
-        cout<<"\nEnter Tank ID: ";
-        cin>>tank_id;
-
-        cout<<"\nEnter date: ";
-        cin>>date;
-        
-        cout<<"\nEnter the water consumed for each purpose: "<<endl;
-        
-        
-    }
-};
 
 int main()
 {
