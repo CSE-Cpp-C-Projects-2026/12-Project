@@ -6,7 +6,7 @@
 
 using namespace std;
 
-
+//=============BUILDING DETAILS===========
 class buildingDetails
 {
     private:
@@ -27,49 +27,10 @@ class buildingDetails
         user_location="";
     }
     
-    void area_reg_menu()
+    
+    get_next_id()
     {
-        int reg_op;
-        do{
-            cout<<"Enter option: "<<endl<<"1.Register Building"<<endl<<"2.Search Building"<<endl<<"3.Display Building"<<endl<<"4.Upadate records"<<endl<<"5.Back"<<endl;
-            if(!(cin>>reg_op))
-            {
-                cin.clear();
-                cin.ignore(10000,'\n');
-                cout<<"\nInvalid option.\n";
-                continue;
-            }
-            switch(reg_op)
-            {
-                case1:
-                get_areadet();
-                break;
-
-                case 2:
-                search_area();
-                break;
-
-                case 3:
-                disp_area();
-                break;
-
-                case 4:
-                update_area();
-                break;
-
-                case 5:break;
-
-                default:
-                cout<<"\nInvalid option.\n";
-                
-            }
-        }while(reg_op!=5);
-        
-    }
-
-    static int get_next_id(filename)
-    {
-        ifstream file(filename);
+        ifstream file("user_area_det.txt");
         int id;
         int max_id=0;
         double len,wid,area;
@@ -81,7 +42,6 @@ class buildingDetails
         return max_id+1;
     }
 
-    
     void get_areadet()
     {
         try
@@ -106,7 +66,7 @@ class buildingDetails
             cout<<"\nEnter location: ";
             cin>>user_location;
 
-            if(roof_type!="Concrete" && roof_type!="Tile" && roof_type!=Metal)
+            if(roof_type!="Concrete" && roof_type!="Tile" && roof_type!="Metal")
             {
                 throw runtime_error("Invalid roof type");
             }
@@ -207,7 +167,7 @@ class buildingDetails
             cout<<"Roof-top width: "<<wid<<endl;
             cout<<"Roof-top area: "<<area<<endl;
             cout<<"Roof type: "<<type<<endl;
-            cout<<"Area location: "<<location<<endl;
+            cout<<"Area location: "<<loc<<endl;
         }
         if(!found)
         {
@@ -269,7 +229,7 @@ class buildingDetails
                     cin.clear();
                     cin.ignore(10000,'\n');
                     file.close();
-                    temp.close();
+                    file_out.close();
                     remove("temp.txt");
                     return;
                 }
@@ -303,13 +263,54 @@ class buildingDetails
 
         
     }
+
+    void area_reg_menu()
+    {
+        int reg_op;
+        do{
+            cout<<"Enter option: "<<endl<<"1.Register Building"<<endl<<"2.Search Building"<<endl<<"3.Display Building"<<endl<<"4.Upadate records"<<endl<<"5.Back"<<endl;
+            if(!(cin>>reg_op) || reg_op<=0)
+            {
+                cin.clear();
+                cin.ignore(10000,'\n');
+                cout<<"\nInvalid option.\n";
+                continue;
+            }
+            switch(reg_op)
+            {
+                case 1:
+                get_areadet();
+                break;
+
+                case 2:
+                search_area();
+                break;
+
+                case 3:
+                disp_area();
+                break;
+
+                case 4:
+                update_area();
+                break;
+
+                case 5:break;
+
+                default:
+                cout<<"\nInvalid option.\n";
+                
+            }
+        }while(reg_op!=5);
+    }
 };
 int buildingDetails::area_count=1;
 
 
+
+//==========RAINNFALL RECORDS==========
 class rainfall_rec
 {
-    int rain_id,araa_id;
+    int rain_id,area_id;
     double rainfall;
     string date,location;
 
@@ -346,7 +347,7 @@ class rainfall_rec
         int id;
         double len,wid,area;
         string type,loc;
-        bool=false;
+        bool found=false;
 
         while(check>>id>>len>>wid>>area>>type>>loc)
         {
@@ -390,7 +391,7 @@ class rainfall_rec
 
         catch(const exception &e)
         {
-            cout<<"\nError: "e.what()<<endl;
+            cout<<"\nError: "<<e.what()<<endl;
 
             if(cin.fail())
             {
@@ -411,9 +412,85 @@ class rainfall_rec
         bool found=false;
 
         cout<<"\nEnter Rainfall ID: ";
-        cin>>search_id
+        cin>>search_id;
+
+        while(file>>id>>a>>d>>l>>r)
+        {
+            if(id==search_id)
+            {
+                cout << "\nRainfall ID: " <<id;
+                cout << "\nArea ID: " <<a;
+                cout << "\nDate: " <<d;
+                cout << "\nLocation: " <<l;
+                cout << "\nRainfall: " <<r << " mm\n";
+                found = true;
+                break;
+            }
+        }
+        if(!found)
+        {
+            cout<<"\nRainfall record not found.\n";
+        }
+        file.close();
+    }
+
+    void display()
+    {
+        ifstream file("rainfall.txt");
+        int id,a;
+        double r;
+        string d,l;
+        bool found=false;
+
+        while(file>>id>>a>>d>>l>>r)
+        {
+            found=true;
+            cout << "\nRainfall ID: " << id;
+            cout << "\nArea ID: " << a;
+            cout << "\nDate: " << d;
+            cout << "\nLocation: " << l;
+            cout << "\nRainfall: " << r << " mm\n";
+            break;
+        }
+        if(!found)
+        {
+            cout<<"\nNo rainfall records available.\n";
+        }
+        file.close();
+    }
+
+    void rain_menu()
+    {
+        int op;
+        do{
+            cout<<"\n1.Add rainfall record";
+            cout<<"\n2.Search rainfall record";
+            cout<<"\n3.Display rainfall record";
+            cout<<"\n4.Back";
+            cout<<"\nEnter option: ";
+            cin>>op;
+            switch(op)
+            {
+                case 1:
+                get_rain();
+                break;
+                
+                case 2:
+                search();
+                break;
+
+                case 3:
+                display();
+                break;
+
+                default:
+                cout<<"\nInvalid option!\n";
+            }
+        }while(op!=4);
     }
 };
+
+
 // ================= FILTER MANAGEMENT =================
 
 class filterManage
@@ -596,7 +673,7 @@ public:
     }
 };
 
-
+//==========TANK MANAGEMENT==========
 class tankmanage
 {
     private:
@@ -613,31 +690,9 @@ class tankmanage
         int max_id=0;
         while(file>>id>>area>>cap>>av_level>>inflow>>over)
         {
-            if(id>max_id)
-            {
-                max_id=id;
-            }
+            max_id=max(max_id,id);
         }
         return max_id+1;
-    }
-
-    float get_coeff(string roof_type)
-    {
-        if(roof_type=="Concrete")
-        {
-            return 0.80;
-        }
-        else if(roof_type=="Tile")
-        {
-            return 0.75;
-        }
-        else if(roof_type=="Metal")
-        {
-            return 0.90;
-        }
-        else{
-            return 0.80;
-        }
     }
 
     bool rain_process(int searchID)
@@ -655,6 +710,7 @@ class tankmanage
         }
         return false;
     }
+
     public:
     void get_tank()
     {
@@ -662,28 +718,28 @@ class tankmanage
         try
         {
             cout<<"\nEnter your AREA ID: ";
-            if(!(cin>>area_id))
+            if(!(cin>>area_id)|| area_id<=0)
             {
-                throw "Invalid Area ID";
+                throw runtime_error ("Invalid Area ID");
             }
             
             cout<<"Enter Tank Capacity in litres: ";
-            if(!(cin>>tank_cap))
+            if(!(cin>>tank_cap) || tank_cap<=0)
             {
-                throw "Invalid Capacity";
+                throw runtime_error("Invalid Capacity");
             }
             if(tank_cap<=0)
             {
-                throw "Capacity must be greater than zero";
+                throw runtime_error("Capacity must be greater than zero");
             }
             cout<<"Enter Initial water level: ";
-            if(!(cin>>av_level))
+            if(!(cin>>avail_water))
             {
-                throw "Initial water level";
+                throw runtime_error("Invalid Initial water level");
             }
-            if(av_level<0 || av_level>tank_cap)
+            if(avail_water<0 || avail_water>tank_cap)
             {
-                throw "Water level exceeds tank capacity";
+                throw runtime_error("Water level exceeds tank capacity");
             }
             tank_id=generate_id();
             
@@ -693,21 +749,21 @@ class tankmanage
             ofstream file("tank.txt",ios::app);
             if(!file)
             {
-                throw "Unable to open tank file";
+                throw runtime_error("Unable to open tank file");
             }
-            file<<tank_id<<" "<<area_id<<" "<<tank_cap<<" "<<av_level<<" "<<inflow<<" "<<outflow<<endl;
+            file<<tank_id<<" "<<area_id<<" "<<tank_cap<<" "<<avail_water<<" "<<inflow<<" "<<outflow<<endl;
             file.close();
             cout<<"\nTank registered successfully!";
             cout<<"\nTank ID: "<<tank_id<<endl;
 
         }
-        catch(const char* msg)
+        catch(const exception &msg)
         {
-            cout<<"\nError: "<<msg<<endl;
+            cout<<"\nError: "<<msg.what()<<endl;
         
         }
-
     }
+
     void calculate_in()
     {
         int rain_id,a_id;
@@ -721,10 +777,18 @@ class tankmanage
             {
                 throw "Invalid Rainfall ID";
             }
-            if(rain_process(search_rid))
+            
+            ifstream processed("process_rain.txt");
+            int pro_id;
+            while(processed>>pro_id)
             {
-                throw "This rainfall record was already processed";
+                if(pro_id==search_rid)
+                {
+                    throw "Rainfall already processed";
+                }
             }
+            processed.close();
+            
             ifstream rain_file("rainfall.txt");
 
             if(!rain_file)
@@ -743,7 +807,8 @@ class tankmanage
             }
 
             rain_file.close();
-            if(found==false)
+
+            if(!found)
             {
                 throw "Rainfall record not found";
             }
@@ -770,10 +835,12 @@ class tankmanage
             }
 
             ifstream filter_file("filter.txt");
+
             if(!filter_file)
             {
                 throw "Filter file not found";
             }
+
             int fil_id,fil_area;
             string fil_type,status;
             double fil_cap;
@@ -788,15 +855,135 @@ class tankmanage
                 }
             }
             filter_file.close();
+
             if(!fil_found)
             {
                 throw "No working filter found for this Area ID";
             }
 
             //Calculate collected rainwater
+            double coeff;
+            if(type=="Concrete")
+            {
+                coeff=0.80;
+            }
+            else if(type=="Tile")
+            {
+                coeff=0.75;
+            }
+            else if(type=="Metal")
+            {
+                coeff=0.90;
+            }
+            else{
+                coeff=0.80;
+            }
+            // 1mm rainfall on 1 sq.m =1 litre
 
+            double collected=rainfall*area*coeff;
 
+            ifstream tank_file("tank.txt");
+            ofstream temp("temp.txt");
 
+            int tid,t_aid;
+            double cap,water,in,out;
+            bool tank_found=false;
+
+            while(tank_file>>tid>>t_aid>>cap>>water>>in>>out)
+            {
+                if(t_aid==a_id && !tank_found)
+                {
+                    tank_found=true;
+                    double space=cap-water;
+                    double actual=min(collected,space);
+                    double overflow=collected-actual;
+
+                    water+=actual;
+                    in+=actual;
+
+                    cout<<"\nRainwater collected: "<<collected<<" litres";
+                    cout<<"\nWater stored: "<<actual<<" litres";
+                    cout<<"\nOverflow: "<<overflow<<" litres\n";
+                }
+                temp<<tid<<" "<<t_aid<<" "<<cap<<" "<<water<<" "<<in<<" "<<out<<endl;
+
+            }
+            tank_file.close();
+            temp.close();
+
+            if(!tank_found)
+            {
+                remove("temp.txt");
+                throw "No tank registered for this area";
+            }
+            remove("tank.txt");
+            rename("temp.txt","tank.txt");
+
+            ofstream process("process_rain.txt",ios::app);
+            process<<search_rid<<endl;
+
+            process.close();
+
+        }    
+        
+        catch(const char* msg)
+        {
+            cout<<"\nError: "<<msg<<endl;
+        }
+
+    }
+
+    void display_tank()
+    {
+        ifstream file("tank.txt");
+
+        int id,area;
+        double cap,water,in,out;
+        bool found=false;
+
+        while(file>>id>>area>>cap>>water>>in>>out)
+        {
+            found=true;
+            cout<<"\nTank ID: "<<id<<"\nArea ID: "<<area<<"\nCapacity: "<<cap<<"\nAvailable water: "<<water<<"\nTotal inflow: "<<in<<"\nTotal outflow: "<<endl;
+        }
+
+        if(!found)
+        {
+            cout<<"\nNo tank records available.\n";
+        }
+        file.close();
+    }
+
+    void tank_menu()
+    {
+        int op;
+        do{
+            cout<<"\n1.Register Tank";
+            cout<<"\n2.Calculate Rainwater inflow";
+            cout<<"\n3.Display Tank Details";
+            cout<<"\n4.Back";
+            cout<<"\nEnter option: ";
+            cin>>op;
+
+            switch(op)
+            {
+                case 1:
+                get_tank();
+                break;
+
+                case 2:
+                calculate_in();
+                break;
+
+                case 3:
+                display_tank();
+                break;
+
+                case 4:break;
+                default:
+                cout<<"\nInvalid option.\n";
+            }
+        }while(op!=4);
     }
 };
 
@@ -804,30 +991,59 @@ class tankmanage
 int main()
 {
     buildingDetails area_obj;
+    rainfall_rec rain_obj;
+    filterManage filter_obj;
+    tankmanage tank_obj;
+    
     
     int option;
     do{
        
-        cout<<"\n==========RAINWATER HARVESTING MANAGEMENT============"<<endl;
+        cout<<"\n==========RAINWATER HARVESTING MANAGEMENT SYSYTEM============"<<endl;
         cout<<"1.Collection Area Info"<<endl<<"2.Rainfall Records"<<endl<<"3.Rainwater Usage Info"<<endl<<"4.Storage Tank Details"<<endl<<"5.Maintanence Amount"<<endl<<"6.Overall Performance Report"<<endl<<"7.Exit"<<endl;
-        cin>>option;
-        if(option<=0 ||option>7)
+        cout<<"\nEnter your option: ";
+        
+        if(!(cin>>option))
         {
-            cout<<"INVALID OPTION!!"<<endl;
+            cin.clear();
+            cin.ignore(10000,'\n');
+            cout<<"\nInvalid input.Enter a number.\n";
+            continue;
         }
-        else if(option==7)
+
+        switch(option)
         {
-            cout<<"THANK YOU!!"<<endl;
+            case 1:
+            area_obj.area_reg_menu();
+            break;
+
+            case 2:
+            rain_obj.rain_menu();
+            break;
+
+            case 3:
+            filter_obj.filter_menu();
+            break;
+
+            case 4:
+            tank_obj.tank_menu();
+            break;
+
+            /*case 5:
+            usage_obj.usage_menu();
+            break;
+
+            case 6:
+            main_obj.main_menu();
+            break;
+
+            case 7:
+            report_obj.gen_rep();
+            break;*/
+
+            default:
+            cout<<"\nINVALID OPTION! Please try again.\n";
         }
-        else{
-            switch(option)
-            {
-                case 1:
-                area_obj.area_reg_menu();
-                break;
-                
-            }
-        }
-    }while(option>=1 && option<7);
+    }while(option!=11);
     return  0;
 }
