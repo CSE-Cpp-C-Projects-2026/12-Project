@@ -1099,3 +1099,153 @@ public:
         }while(op != 3);
     }
 };
+
+// ================= MAINTENANCE MANAGEMENT =================
+
+class maintenanceAmount
+{
+private:
+    int maintenance_id, filter_id;
+    string date, description;
+    double amount;
+
+    int generate_id()
+    {
+        ifstream file("maintenance.txt");
+
+        int id, fid;
+        string d, desc;
+        double amt;
+        int max_id = 0;
+
+        while(file >> id >> fid >> d >> desc >> amt)
+            max_id = max(max_id, id);
+
+        return max_id + 1;
+    }
+
+public:
+    void add_maintenance()
+    {
+        try
+        {
+            maintenance_id = generate_id();
+
+            cout << "\nEnter Filter ID: ";
+            cin >> filter_id;
+
+            ifstream check("filter.txt");
+
+            int id, area;
+            double cap;
+            string type, status;
+            bool found = false;
+
+            while(check >> id >> area >> type >> cap >> status)
+                if(id == filter_id)
+                    found = true;
+
+            check.close();
+
+            if(!found)
+                throw runtime_error("Filter ID not found");
+
+            cout << "Enter maintenance date: ";
+            cin >> date;
+
+            cout << "Enter description (single word): ";
+            cin >> description;
+
+            cout << "Enter maintenance amount: ";
+
+            if(!(cin >> amount) || amount < 0)
+                throw runtime_error("Invalid maintenance amount");
+
+            ofstream file("maintenance.txt", ios::app);
+
+            file << maintenance_id << " " << filter_id
+                 << " " << date << " " << description
+                 << " " << amount << endl;
+
+            file.close();
+
+            cout << "\nMaintenance record added successfully.";
+            cout << "\nMaintenance ID: " << maintenance_id << endl;
+        }
+        catch(const exception &e)
+        {
+            cout << "\nError: " << e.what() << endl;
+        }
+    }
+
+    void display_maintenance()
+    {
+        ifstream file("maintenance.txt");
+
+        int id, fid;
+        string d, desc;
+        double amt;
+        bool found = false;
+
+        while(file >> id >> fid >> d >> desc >> amt)
+        {
+            found = true;
+
+            cout << "\nMaintenance ID: " << id
+                 << "\nFilter ID: " << fid
+                 << "\nDate: " << d
+                 << "\nDescription: " << desc
+                 << "\nAmount: Rs." << amt << endl;
+        }
+
+        if(!found)
+            cout << "\nNo maintenance records available.\n";
+
+        file.close();
+    }
+
+    void maintenance_menu()
+    {
+        int op;
+
+        do
+        {
+            cout << "\n1. Add Maintenance";
+            cout << "\n2. Display Maintenance";
+            cout << "\n3. Back";
+            cout << "\nEnter option: ";
+            cin >> op;
+
+            switch(op)
+            {
+                case 1: add_maintenance(); break;
+                case 2: display_maintenance(); break;
+                case 3: break;
+                default: cout << "\nInvalid option.\n";
+            }
+
+        }while(op != 3);
+    }
+};
+
+        
+        cout << "\n========== OVERALL PERFORMANCE REPORT ==========";
+
+        cout << "\nTotal recorded rainfall: "
+             << total_rainfall << " mm";
+
+        cout << "\nTotal water usage: "
+             << total_usage << " litres";
+
+        cout << "\nTotal tank capacity: "
+             << total_capacity << " litres";
+
+        cout << "\nCurrent stored water: "
+             << total_water << " litres";
+
+        cout << "\nTotal maintenance amount: Rs."
+             << total_maintenance;
+
+        cout << "\n================================================\n";
+    }
+};
