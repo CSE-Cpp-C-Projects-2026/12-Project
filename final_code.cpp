@@ -265,6 +265,358 @@ public:
 
 int buildingDetails::area_count = 1;
 
+// ================= RAINFALL RECORDS =================
+
+class rainfall_rec
+{
+private:
+    int rain_id, area_id;
+    double rainfall;
+    string date, location;
+
+    int generate_id()
+    {
+        ifstream file("rainfall.txt");
+
+        int id, a;
+        double r;
+        string d, l;
+        int max_id = 0;
+
+        while(file >> id >> a >> d >> l >> r)
+            max_id = max(max_id, id);
+
+        return max_id + 1;
+    }
+
+public:
+    void get_rain()
+    {
+        try
+        {
+            rain_id = generate_id();
+
+            cout << "\nEnter Area ID: ";
+            if(!(cin >> area_id) || area_id <= 0)
+                throw runtime_error("Invalid Area ID");
+
+            ifstream check("user_area_det.txt");
+            int id;
+            double len, wid, area;
+            string type, loc;
+            bool found = false;
+
+            while(check >> id >> len >> wid >> area >> type >> loc)
+            {
+                if(id == area_id)
+                    found = true;
+            }
+            check.close();
+
+            if(!found)
+                throw runtime_error("Area ID does not exist");
+
+            cout << "Enter date (DD-MM-YYYY): ";
+            cin >> date;
+
+            cout << "Enter location: ";
+            cin >> location;
+
+            cout << "Enter rainfall in mm: ";
+            if(!(cin >> rainfall) || rainfall <= 0)
+                throw runtime_error("Invalid rainfall value");
+
+            ofstream file("rainfall.txt", ios::app);
+
+            if(!file)
+                throw runtime_error("Unable to open rainfall file");
+
+            file << rain_id << " " << area_id << " "
+                 << date << " " << location << " "
+                 << rainfall << endl;
+
+            cout << "\nRainfall registered successfully.";
+            cout << "\nRainfall ID: " << rain_id << endl;
+        }
+        catch(const exception &e)
+        {
+            cout << "\nError: " << e.what() << endl;
+
+            if(cin.fail())
+            {
+                cin.clear();
+                cin.ignore(10000, '\n');
+            }
+        }
+    }
+
+    void search()
+    {
+        ifstream file("rainfall.txt");
+
+        int id, a;
+        double r;
+        string d, l;
+        int search_id;
+        bool found = false;
+
+        cout << "\nEnter Rainfall ID: ";
+        cin >> search_id;
+
+        while(file >> id >> a >> d >> l >> r)
+        {
+            if(id == search_id)
+            {
+                cout << "\nRainfall ID: " << id;
+                cout << "\nArea ID: " << a;
+                cout << "\nDate: " << d;
+                cout << "\nLocation: " << l;
+                cout << "\nRainfall: " << r << " mm\n";
+
+                found = true;
+                break;
+            }
+        }
+
+        if(!found)
+            cout << "\nRainfall record not found.\n";
+
+        file.close();
+    }
+
+    void display()
+    {
+        ifstream file("rainfall.txt");
+
+        int id, a;
+        double r;
+        string d, l;
+        bool found = false;
+
+        while(file >> id >> a >> d >> l >> r)
+        {
+            found = true;
+            cout << "\nRainfall ID: " << id
+                 << "\nArea ID: " << a
+                 << "\nDate: " << d
+                 << "\nLocation: " << l
+                 << "\nRainfall: " << r << " mm\n";
+        }
+
+        if(!found)
+            cout << "\nNo rainfall records available.\n";
+
+        file.close();
+    }
+
+    void rain_menu()
+    {
+        int op;
+
+        do
+        {
+            cout << "\n1. Add Rainfall";
+            cout << "\n2. Search Rainfall";
+            cout << "\n3. Display Rainfall";
+            cout << "\n4. Back";
+            cout << "\nEnter option: ";
+            cin >> op;
+
+            switch(op)
+            {
+                case 1: get_rain(); break;
+                case 2: search(); break;
+                case 3: display(); break;
+                case 4: break;
+                default: cout << "\nInvalid option.\n";
+            }
+
+        }while(op != 4);
+    }
+};
+
+
+// ================= FILTER MANAGEMENT =================
+
+class filterManage
+{
+private:
+    int filter_id, area_id;
+    string filter_type, status;
+    double capacity;
+
+    int generate_id()
+    {
+        ifstream file("filter.txt");
+
+        int id, area;
+        string type, stat;
+        double cap;
+        int max_id = 0;
+
+        while(file >> id >> area >> type >> cap >> stat)
+            max_id = max(max_id, id);
+
+        return max_id + 1;
+    }
+
+public:
+    void add_filter()
+    {
+        try
+        {
+            filter_id = generate_id();
+
+            cout << "\nEnter Area ID: ";
+            cin >> area_id;
+
+            ifstream check("user_area_det.txt");
+
+            int id;
+            double len, wid, area;
+            string type, loc;
+            bool found = false;
+
+            while(check >> id >> len >> wid >> area >> type >> loc)
+                if(id == area_id)
+                    found = true;
+
+            check.close();
+
+            if(!found)
+                throw runtime_error("Unknown Area ID");
+
+            cout << "Enter filter type: ";
+            cin >> filter_type;
+
+            cout << "Enter filter capacity in litres: ";
+            if(!(cin >> capacity) || capacity <= 0)
+                throw runtime_error("Invalid filter capacity");
+
+            status = "Good";
+
+            ofstream file("filter.txt", ios::app);
+
+            if(!file)
+                throw runtime_error("File opening error");
+
+            file << filter_id << " " << area_id << " "
+                 << filter_type << " " << capacity
+                 << " " << status << endl;
+
+            cout << "\nFilter registered successfully.";
+            cout << "\nFilter ID: " << filter_id << endl;
+        }
+        catch(const exception &e)
+        {
+            cout << "\nError: " << e.what() << endl;
+        }
+    }
+
+    void update_status()
+    {
+        ifstream file("filter.txt");
+        ofstream temp("temp.txt");
+
+        int search_id, id, area;
+        double cap;
+        string type, stat;
+        bool found = false;
+
+        cout << "\nEnter Filter ID: ";
+        cin >> search_id;
+
+        while(file >> id >> area >> type >> cap >> stat)
+        {
+            if(id == search_id)
+            {
+                found = true;
+
+                cout << "Enter status (Good/Maintenance): ";
+                cin >> stat;
+
+                if(stat != "Good" && stat != "Maintenance")
+                {
+                    cout << "\nInvalid status.\n";
+                    file.close();
+                    temp.close();
+                    remove("temp.txt");
+                    return;
+                }
+            }
+
+            temp << id << " " << area << " "
+                 << type << " " << cap << " "
+                 << stat << endl;
+        }
+
+        file.close();
+        temp.close();
+
+        if(!found)
+        {
+            cout << "\nFilter not found.\n";
+            remove("temp.txt");
+            return;
+        }
+
+        remove("filter.txt");
+        rename("temp.txt", "filter.txt");
+
+        cout << "\nFilter status updated successfully.\n";
+    }
+
+    void display()
+    {
+        ifstream file("filter.txt");
+
+        int id, area;
+        double cap;
+        string type, stat;
+        bool found = false;
+
+        while(file >> id >> area >> type >> cap >> stat)
+        {
+            found = true;
+
+            cout << "\nFilter ID: " << id
+                 << "\nArea ID: " << area
+                 << "\nType: " << type
+                 << "\nCapacity: " << cap
+                 << "\nStatus: " << stat << endl;
+        }
+
+        if(!found)
+            cout << "\nNo filter records.\n";
+
+        file.close();
+    }
+
+    void filter_menu()
+    {
+        int op;
+
+        do
+        {
+            cout << "\n1. Add Filter";
+            cout << "\n2. Update Filter Status";
+            cout << "\n3. Display Filters";
+            cout << "\n4. Back";
+            cout << "\nEnter option: ";
+            cin >> op;
+
+            switch(op)
+            {
+                case 1: add_filter(); break;
+                case 2: update_status(); break;
+                case 3: display(); break;
+                case 4: break;
+                default: cout << "\nInvalid option.\n";
+            }
+
+        }while(op != 4);
+    }
+};
 
 
 
