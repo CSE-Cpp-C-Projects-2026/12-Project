@@ -1357,7 +1357,7 @@ int main()
             break;
 
             case 6:
-            main_obj.maintanence_menu();
+            main_obj.maintenance_menu();
             break;
 
             case 7:
