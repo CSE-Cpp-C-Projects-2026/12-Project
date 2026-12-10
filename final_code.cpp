@@ -2,6 +2,270 @@
 #include<stdexcept>
 using namespace std;
 
+// ================= BUILDING DETAILS =================
+
+class buildingDetails
+{
+private:
+    static int area_count;
+    int area_id;
+    double roof_area, roof_len, roof_wid;
+    string roof_type, user_location;
+
+public:
+    buildingDetails()
+    {
+        area_id = 0;
+        roof_area = roof_len = roof_wid = 0;
+        roof_type = "";
+        user_location = "";
+    }
+
+    static int get_next_id()
+    {
+        ifstream file("user_area_det.txt");
+        int id, max_id = 0;
+        double len, wid, area;
+        string type, loc;
+
+        while(file >> id >> len >> wid >> area >> type >> loc)
+            max_id = max(max_id, id);
+
+        return max_id + 1;
+    }
+
+    void get_areadet()
+    {
+        try
+        {
+            area_id = get_next_id();
+
+            cout << "\nEnter roof length: ";
+            if(!(cin >> roof_len) || roof_len <= 0)
+                throw runtime_error("Invalid roof length");
+
+            cout << "Enter roof width: ";
+            if(!(cin >> roof_wid) || roof_wid <= 0)
+                throw runtime_error("Invalid roof width");
+
+            cout << "Enter roof type (Concrete/Tile/Metal): ";
+            cin >> roof_type;
+
+            cout << "Enter location: ";
+            cin >> user_location;
+
+            if(roof_type != "Concrete" &&
+               roof_type != "Tile" &&
+               roof_type != "Metal")
+                throw runtime_error("Invalid roof type");
+
+            roof_area = roof_len * roof_wid;
+
+            ofstream file("user_area_det.txt", ios::app);
+
+            if(!file)
+                throw runtime_error("Unable to open file");
+
+            file << area_id << " " << roof_len << " "
+                 << roof_wid << " " << roof_area << " "
+                 << roof_type << " " << user_location << endl;
+
+            cout << "\nBuilding registered successfully!";
+            cout << "\nArea ID: " << area_id;
+            cout << "\nRoof area: " << roof_area << " sq.m\n";
+        }
+        catch(const exception &e)
+        {
+            cout << "\nError: " << e.what() << endl;
+            if(cin.fail())
+            {
+                cin.clear();
+                cin.ignore(10000, '\n');
+            }
+        }
+    }
+
+    void search_area()
+    {
+        ifstream file("user_area_det.txt");
+
+        if(!file)
+        {
+            cout << "\nNo building records available.\n";
+            return;
+        }
+
+        int search_id, id;
+        double len, wid, area;
+        string type, loc;
+        bool found = false;
+
+        cout << "\nEnter Area ID: ";
+        if(!(cin >> search_id))
+        {
+            cout << "Invalid ID.\n";
+            cin.clear();
+            cin.ignore(10000, '\n');
+            return;
+        }
+
+        while(file >> id >> len >> wid >> area >> type >> loc)
+        {
+            if(id == search_id)
+            {
+                cout << "\nArea ID: " << id;
+                cout << "\nRoof length: " << len;
+                cout << "\nRoof width: " << wid;
+                cout << "\nRoof area: " << area;
+                cout << "\nRoof type: " << type;
+                cout << "\nLocation: " << loc << endl;
+                found = true;
+                break;
+            }
+        }
+
+        if(!found)
+            cout << "\nRecord not found.\n";
+
+        file.close();
+    }
+
+    void disp_area()
+    {
+        ifstream file("user_area_det.txt");
+
+        int id;
+        double len, wid, area;
+        string type, loc;
+        bool found = false;
+
+        while(file >> id >> len >> wid >> area >> type >> loc)
+        {
+            found = true;
+            cout << "\nID: " << id
+                 << "\nLength: " << len
+                 << "\nWidth: " << wid
+                 << "\nArea: " << area
+                 << "\nType: " << type
+                 << "\nLocation: " << loc << endl;
+        }
+
+        if(!found)
+            cout << "\nNo records available.\n";
+
+        file.close();
+    }
+
+    void update_area()
+    {
+        ifstream file("user_area_det.txt");
+        ofstream temp("temp.txt");
+
+        if(!file || !temp)
+        {
+            cout << "\nFile opening error.\n";
+            return;
+        }
+
+        int search_id, id;
+        double len, wid, area;
+        string type, loc;
+        bool found = false;
+
+        cout << "\nEnter Area ID to update: ";
+        cin >> search_id;
+
+        while(file >> id >> len >> wid >> area >> type >> loc)
+        {
+            if(id == search_id)
+            {
+                found = true;
+
+                cout << "Enter new length: ";
+                cin >> len;
+
+                cout << "Enter new width: ";
+                cin >> wid;
+
+                if(!cin || len <= 0 || wid <= 0)
+                {
+                    cout << "\nInvalid dimensions.\n";
+                    cin.clear();
+                    cin.ignore(10000, '\n');
+                    file.close();
+                    temp.close();
+                    remove("temp.txt");
+                    return;
+                }
+
+                cout << "Enter new roof type: ";
+                cin >> type;
+
+                cout << "Enter new location: ";
+                cin >> loc;
+
+                area = len * wid;
+            }
+
+            temp << id << " " << len << " " << wid
+                 << " " << area << " " << type
+                 << " " << loc << endl;
+        }
+
+        file.close();
+        temp.close();
+
+        if(!found)
+        {
+            cout << "\nArea ID not found.\n";
+            remove("temp.txt");
+            return;
+        }
+
+        remove("user_area_det.txt");
+        rename("temp.txt", "user_area_det.txt");
+
+        cout << "\nBuilding details updated successfully.\n";
+    }
+
+    void area_reg_menu()
+    {
+        int op;
+
+        do
+        {
+            cout << "\n1. Register Building";
+            cout << "\n2. Search Building";
+            cout << "\n3. Display Buildings";
+            cout << "\n4. Update Building";
+            cout << "\n5. Back";
+            cout << "\nEnter option: ";
+
+            if(!(cin >> op))
+            {
+                cin.clear();
+                cin.ignore(10000, '\n');
+                cout << "\nInvalid option.\n";
+                continue;
+            }
+
+            switch(op)
+            {
+                case 1: get_areadet(); break;
+                case 2: search_area(); break;
+                case 3: disp_area(); break;
+                case 4: update_area(); break;
+                case 5: break;
+                default: cout << "\nInvalid option.\n";
+            }
+
+        }while(op != 5);
+    }
+};
+
+int buildingDetails::area_count = 1;
+
+
 
 
 //==========TANK MANAGEMENT==========
