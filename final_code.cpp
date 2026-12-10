@@ -1227,25 +1227,64 @@ public:
         }while(op != 3);
     }
 };
-
         
-        cout << "\n========== OVERALL PERFORMANCE REPORT ==========";
+int main()
+{
+    buildingDetails area_obj;
+    rainfall_rec rain_obj;
+    filterManage filter_obj;
+    tankmanage tank_obj;
+    water_use useage_obj;
+    maintenanceAmount main_obj;
+    
 
-        cout << "\nTotal recorded rainfall: "
-             << total_rainfall << " mm";
+    int option;
+    do{
+        cout<<"\n================RAINWATER HARVESTING MANAGEMENT SYSTEM===============";
+        cout<<"\n1.Collection Area Information";
+        cout<<"\n2.Rainfall Records";
+        cout<<"\n3.Filter Management";
+        cout<<"\n4.Storage Tank Details";
+        cout<<"\n5.Rainwater Usage Information";
+        cout<<"\n6.Maintenance Management";
+        cout<<"\n7.Overall Performance Report";
+        cout<<"\n8.Exit";
+        cout<<"\nEnter your option: ";
+        if(!(cin>>option))
+        {
+            cin.clear();
+            cin.ignore(10000,'\n');
+            cout<<"\nInvalid Input.Enter a number.\n";
+            continue;
+        }
+        switch(option){
+            case 1:
+            area_obj.area_reg_menu();
+            break;
 
-        cout << "\nTotal water usage: "
-             << total_usage << " litres";
+            case 2:
+            rain_obj.rain_menu();
+            break;
 
-        cout << "\nTotal tank capacity: "
-             << total_capacity << " litres";
+            case 3:
+            filter_obj.filter_menu();
+            break;
 
-        cout << "\nCurrent stored water: "
-             << total_water << " litres";
+            case 4:
+            tank_obj.tank_menu();
+            break;
 
-        cout << "\nTotal maintenance amount: Rs."
-             << total_maintenance;
+            case 5:
+            usage_obj.usage_menu();
+            break;
 
-        cout << "\n================================================\n";
-    }
-};
+            case 6:
+            main_obj.maintanence_menu();
+            break;
+
+            
+    }while(option!=8);
+    return 0;
+            
+}
+    
