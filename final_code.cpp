@@ -1227,7 +1227,83 @@ public:
         }while(op != 3);
     }
 };
-        
+
+
+// ================= PERFORMANCE REPORT =================
+
+class performanceReport
+{
+public:
+    void generate_report()
+    {
+        double total_rainfall = 0;
+        double total_usage = 0;
+        double total_capacity = 0;
+        double total_water = 0;
+        double total_maintenance = 0;
+
+        ifstream rain("rainfall.txt");
+
+        int id, area;
+        double rainfall;
+        string date, location;
+
+        while(rain >> id >> area >> date >> location >> rainfall)
+            total_rainfall += rainfall;
+
+        rain.close();
+
+        ifstream usage("usage.txt");
+
+        int uid, tid;
+        double quantity;
+        string d, purpose;
+
+        while(usage >> uid >> tid >> d >> purpose >> quantity)
+            total_usage += quantity;
+
+        usage.close();
+
+        ifstream tank("tank.txt");
+
+        double cap, water, in, out;
+
+        while(tank >> id >> area >> cap >> water >> in >> out)
+        {
+            total_capacity += cap;
+            total_water += water;
+        }
+
+        tank.close();
+
+        ifstream maintenance("maintenance.txt");
+
+        while(maintenance >> id >> area >> d >> purpose >> quantity)
+            total_maintenance += quantity;
+
+        maintenance.close();
+
+        cout << "\n========== OVERALL PERFORMANCE REPORT ==========";
+
+        cout << "\nTotal recorded rainfall: "
+             << total_rainfall << " mm";
+
+        cout << "\nTotal water usage: "
+             << total_usage << " litres";
+
+        cout << "\nTotal tank capacity: "
+             << total_capacity << " litres";
+
+        cout << "\nCurrent stored water: "
+             << total_water << " litres";
+
+        cout << "\nTotal maintenance amount: Rs."
+             << total_maintenance;
+
+        cout << "\n================================================\n";
+    }
+};
+
 int main()
 {
     buildingDetails area_obj;
