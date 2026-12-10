@@ -303,7 +303,7 @@ class buildingDetails
         }while(reg_op!=5);
     }
 };
-int buildingDetails::area_count=1;
+
 
 
 
