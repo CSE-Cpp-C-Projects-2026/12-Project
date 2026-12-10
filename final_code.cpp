@@ -1,9 +1,11 @@
 #include<iostream>
 #include<stdexcept>
+#include<fstream>
+#include<string>
+#include<iomanip>
 using namespace std;
 
 // ================= BUILDING DETAILS =================
-
 class buildingDetails
 {
 private:
@@ -1312,7 +1314,7 @@ int main()
     tankmanage tank_obj;
     water_use useage_obj;
     maintenanceAmount main_obj;
-    
+    performanceReport report_obj;
 
     int option;
     do{
@@ -1357,6 +1359,17 @@ int main()
             case 6:
             main_obj.maintanence_menu();
             break;
+
+            case 7:
+            report_obj.generate_report();
+            break;
+
+            case 8:
+            cout<<"\nThank you for using the system!\n";
+            break;
+
+            default:
+            cout<<"\nINVALID OPTION! Please try again.\n";
 
             
     }while(option!=8);
